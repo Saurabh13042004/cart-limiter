@@ -1,0 +1,32 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "1eb070aa3a099d71dec4b3ca64705fc0"
+name = "cart-limiter"
+handle = "cart-limiter-4"
+application_url = "https://revenues-ghost-robust-bold.trycloudflare.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+[webhooks]
+api_version = "2025-07"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products"
+
+[auth]
+redirect_urls = ["https://revenues-ghost-robust-bold.trycloudflare.com/auth/callback", "https://revenues-ghost-robust-bold.trycloudflare.com/auth/shopify/callback", "https://revenues-ghost-robust-bold.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false

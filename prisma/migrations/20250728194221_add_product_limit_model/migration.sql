@@ -1,0 +1,26 @@
+-- CreateTable
+CREATE TABLE "ProductLimit" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "shopId" TEXT NOT NULL,
+    "limitName" TEXT NOT NULL,
+    "applyTo" TEXT NOT NULL,
+    "productGids" TEXT NOT NULL,
+    "minQty" INTEGER NOT NULL,
+    "maxQty" INTEGER NOT NULL,
+    "sellInMultiples" BOOLEAN NOT NULL DEFAULT false,
+    "applyToEachVariant" BOOLEAN NOT NULL DEFAULT false,
+    "startDate" DATETIME,
+    "endDate" DATETIME,
+    "notifyWhen" TEXT NOT NULL DEFAULT 'reached',
+    "rePurchaseLimit" TEXT NOT NULL DEFAULT 'none',
+    "contactButtonText" TEXT NOT NULL,
+    "contactButtonMsg" TEXT NOT NULL,
+    "minQtyMsg" TEXT NOT NULL,
+    "maxQtyMsg" TEXT NOT NULL,
+    "minWeightMsg" TEXT NOT NULL,
+    "maxWeightMsg" TEXT NOT NULL,
+    "breakMultipleMsg" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "ProductLimit_shopId_fkey" FOREIGN KEY ("shopId") REFERENCES "Session" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

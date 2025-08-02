@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String    @unique
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+
+  productLimits ProductLimit[]
+  cartLimits    CartLimit[]
+}
+
+model ProductLimit {
+  id                 String    @id @default(cuid())
+  shopId             String
+  session            Session   @relation(fields: [shopId], references: [shop])
+  limitName          String
+  applyTo            String
+  productGids        String // Changed from String[] to String
+  minQty             Int
+  maxQty             Int
+  sellInMultiples    Boolean   @default(false)
+  applyToEachVariant Boolean   @default(false)
+  startDate          DateTime?
+  endDate            DateTime?
+  notifyWhen         String    @default("reached")
+  rePurchaseLimit    String    @default("none")
+  contactButtonText  String
+  contactButtonMsg   String
+  minQtyMsg          String
+  maxQtyMsg          String
+  minWeightMsg       String
+  maxWeightMsg       String
+  breakMultipleMsg   String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model CartLimit {
+  id                 String    @id @default(cuid())
+  shopId             String
+  session            Session   @relation(fields: [shopId], references: [shop])
+  limitName          String
+  limitType          String    @default("total_quantity") // "total_quantity", "total_value", "total_weight"
+  minValue           Int?      // minimum cart value in cents
+  maxValue           Int?      // maximum cart value in cents
+  minQty             Int?      // minimum total quantity
+  maxQty             Int?      // maximum total quantity
+  minWeight          Float?    // minimum total weight
+  maxWeight          Float?    // maximum total weight
+  currency           String    @default("USD")
+  weightUnit         String    @default("kg")
+  applyToCustomers   String    @default("all") // "all", "specific", "tags"
+  customerTags       String?   // JSON array of customer tags
+  startDate          DateTime?
+  endDate            DateTime?
+  notifyWhen         String    @default("reached")
+  rePurchaseLimit    String    @default("none")
+  contactButtonText  String    @default("Contact us")
+  contactButtonMsg   String    @default("Please contact us for bulk orders")
+  minQtyMsg          String    @default("Your cart must contain at least {{minimum_cart_quantity}} items")
+  maxQtyMsg          String    @default("Your cart can contain a maximum of {{maximum_cart_quantity}} items")
+  minValueMsg        String    @default("Your cart total must be at least {{minimum_cart_value}} {{currency}}")
+  maxValueMsg        String    @default("Your cart total cannot exceed {{maximum_cart_value}} {{currency}}")
+  minWeightMsg       String    @default("Your cart weight must be at least {{minimum_cart_weight}} {{weight_unit}}")
+  maxWeightMsg       String    @default("Your cart weight cannot exceed {{maximum_cart_weight}} {{weight_unit}}")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
