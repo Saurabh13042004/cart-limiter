@@ -1,0 +1,9 @@
+[
+  {
+    "limitType": "total_quantity",
+    "minQty": 1,
+    "maxQty": 2,
+    "minQtyMsg": "Your cart must contain at least {{minimum_cart_quantity}} items",
+    "maxQtyMsg": "Your cart can contain a maximum of {{maximum_cart_quantity}} items"
+  }
+]

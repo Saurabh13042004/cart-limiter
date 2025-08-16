@@ -3,7 +3,7 @@
 client_id = "1eb070aa3a099d71dec4b3ca64705fc0"
 name = "cart-limiter"
 handle = "cart-limiter-4"
-application_url = "https://revenues-ghost-robust-bold.trycloudflare.com"
+application_url = "https://coming-conducted-host-penetration.trycloudflare.com"
 embedded = true
 
 [build]
@@ -21,12 +21,16 @@ api_version = "2025-07"
   topics = [ "app/uninstalled" ]
   uri = "/webhooks/app/uninstalled"
 
+  [[webhooks.subscriptions]]
+  topics = [ "carts/update" ]
+  uri = "/webhooks/carts/update"
+
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "read_products,write_products,read_orders,write_orders,read_checkouts,write_checkouts,read_customers,write_customers,read_discounts,write_discounts,read_draft_orders,write_draft_orders,read_cart_transforms,write_cart_transforms,read_validations,write_validations"
 
 [auth]
-redirect_urls = ["https://revenues-ghost-robust-bold.trycloudflare.com/auth/callback", "https://revenues-ghost-robust-bold.trycloudflare.com/auth/shopify/callback", "https://revenues-ghost-robust-bold.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://coming-conducted-host-penetration.trycloudflare.com/auth/callback", "https://coming-conducted-host-penetration.trycloudflare.com/auth/shopify/callback", "https://coming-conducted-host-penetration.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false

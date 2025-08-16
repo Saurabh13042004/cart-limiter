@@ -65,3 +65,133 @@ export const loader = async ({ request }) => {
     }, { status: 500 });
   }
 };
+
+// POST - Validate cart against limits
+export const action = async ({ request }) => {
+  try {
+    const body = await request.json();
+    const { cart, shop = "credenceapps.myshopify.com" } = body;
+
+    console.log('Validating cart for shop:', shop);
+    console.log('Cart data:', cart);
+
+    // Fetch active cart limits from database
+    const cartLimits = await prisma.cartLimit.findMany({
+      where: { 
+        shopId: shop,
+        // Only get active limits (within date range if specified)
+        OR: [
+          { endDate: null }, // No end date
+          { endDate: { gte: new Date() } } // End date is in the future
+        ],
+        startDate: { lte: new Date() } // Start date is in the past or today
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    console.log('Found cart limits for validation:', cartLimits.length);
+
+    const errors = [];
+    const warnings = [];
+
+    // Calculate cart totals
+    const totalQuantity = cart.items?.reduce((total, item) => total + (item.quantity || 0), 0) || cart.total_quantity || 0;
+    const totalValue = cart.total_price || 0;
+    const totalWeight = cart.total_weight || 0;
+
+    console.log('Cart totals:', { totalQuantity, totalValue, totalWeight });
+
+    // Validate against each limit
+    for (const limit of cartLimits) {
+      if (limit.limitType === "total_quantity") {
+        // Check minimum quantity
+        if (limit.minQty && totalQuantity < parseInt(limit.minQty)) {
+          errors.push({
+            message: limit.minQtyMsg?.replace('{{minimum_cart_quantity}}', limit.minQty) || 
+                    `Your cart must contain at least ${limit.minQty} items`,
+            type: 'quantity_min',
+            limitId: limit.id
+          });
+        }
+
+        // Check maximum quantity
+        if (limit.maxQty && totalQuantity > parseInt(limit.maxQty)) {
+          errors.push({
+            message: limit.maxQtyMsg?.replace('{{maximum_cart_quantity}}', limit.maxQty) || 
+                    `Your cart can contain a maximum of ${limit.maxQty} items`,
+            type: 'quantity_max',
+            limitId: limit.id
+          });
+        }
+      }
+
+      if (limit.limitType === "total_value") {
+        // Check minimum value
+        if (limit.minValue && totalValue < parseFloat(limit.minValue)) {
+          errors.push({
+            message: limit.minValueMsg?.replace('{{minimum_cart_value}}', limit.minValue).replace('{{currency}}', limit.currency) || 
+                    `Your cart total must be at least ${limit.minValue} ${limit.currency}`,
+            type: 'value_min',
+            limitId: limit.id
+          });
+        }
+
+        // Check maximum value
+        if (limit.maxValue && totalValue > parseFloat(limit.maxValue)) {
+          errors.push({
+            message: limit.maxValueMsg?.replace('{{maximum_cart_value}}', limit.maxValue).replace('{{currency}}', limit.currency) || 
+                    `Your cart total cannot exceed ${limit.maxValue} ${limit.currency}`,
+            type: 'value_max',
+            limitId: limit.id
+          });
+        }
+      }
+
+      if (limit.limitType === "total_weight") {
+        // Check minimum weight
+        if (limit.minWeight && totalWeight < parseFloat(limit.minWeight)) {
+          errors.push({
+            message: limit.minWeightMsg?.replace('{{minimum_cart_weight}}', limit.minWeight).replace('{{weight_unit}}', limit.weightUnit) || 
+                    `Your cart weight must be at least ${limit.minWeight} ${limit.weightUnit}`,
+            type: 'weight_min',
+            limitId: limit.id
+          });
+        }
+
+        // Check maximum weight
+        if (limit.maxWeight && totalWeight > parseFloat(limit.maxWeight)) {
+          errors.push({
+            message: limit.maxWeightMsg?.replace('{{maximum_cart_weight}}', limit.maxWeight).replace('{{weight_unit}}', limit.weightUnit) || 
+                    `Your cart weight cannot exceed ${limit.maxWeight} ${limit.weightUnit}`,
+            type: 'weight_max',
+            limitId: limit.id
+          });
+        }
+      }
+    }
+
+    const isValid = errors.length === 0;
+
+    console.log('Validation result:', { isValid, errors: errors.length, warnings: warnings.length });
+
+    return json({
+      success: true,
+      valid: isValid,
+      errors,
+      warnings,
+      totals: { totalQuantity, totalValue, totalWeight },
+      limits: cartLimits.length
+    });
+
+  } catch (error) {
+    console.error("Error validating cart:", error);
+    
+    return json({ 
+      success: false, 
+      valid: false,
+      error: "Failed to validate cart",
+      errors: [],
+      warnings: []
+    }, { status: 500 });
+  }
+};

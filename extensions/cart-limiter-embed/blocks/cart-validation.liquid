@@ -1,0 +1,62 @@
+{% comment %}
+  Cart Limiter Validation Block
+  This block embeds the cart validation script into the theme
+{% endcomment %}
+
+<script>
+  // Cart Limiter Configuration
+  window.cartLimiterConfig = {
+    appUrl: '{{ shop.url }}',
+    shopDomain: '{{ shop.permanent_domain }}',
+    debug: {{ block.settings.debug_mode | default: false }}
+  };
+</script>
+
+<script src="{{ 'cart-limiter.js' | asset_url }}" defer></script>
+
+<div id="cart-limiter-messages" style="margin: 15px 0;"></div>
+
+{% schema %}
+{
+  "name": "Cart Limiter",
+  "target": "section",
+  "available_if": "{{ app.metafields.cart_limiter.enabled }}",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Cart Validation Settings"
+    },
+    {
+      "type": "paragraph",
+      "content": "This block enables real-time cart validation based on your configured limits."
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "info": "Enable console logging for troubleshooting",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "message_position",
+      "label": "Message Position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top of cart"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom of cart"
+        },
+        {
+          "value": "before_checkout",
+          "label": "Before checkout button"
+        }
+      ],
+      "default": "top"
+    }
+  ]
+}
+{% endschema %}

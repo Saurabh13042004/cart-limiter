@@ -22,13 +22,14 @@ import {
 } from "@shopify/polaris";
 import { useNavigate, useFetcher, useSearchParams } from "@remix-run/react";
 import { json } from "@remix-run/node";
+import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
 
 // Handle form submissions (CREATE/UPDATE/DELETE)
 export const action = async ({ request }) => {
   try {
-    // Get shop from request headers or use a default for testing
-    const shop = "credenceapps.myshopify.com"; // Hardcode for now
+    const { session } = await authenticate.admin(request);
+    const { shop } = session;
 
     const formData = await request.formData();
     const method = formData.get('_method') || 'POST';

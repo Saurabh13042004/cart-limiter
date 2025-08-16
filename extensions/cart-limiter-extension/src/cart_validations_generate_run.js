@@ -18,7 +18,7 @@ export function cartValidationsGenerateRun(input) {
     {
       limitType: "total_quantity",
       minQty: 1,
-      maxQty: 10,
+      maxQty: 2,
       minQtyMsg: "Your cart must contain at least {{minimum_cart_quantity}} items",
       maxQtyMsg: "Your cart can contain a maximum of {{maximum_cart_quantity}} items"
     }
@@ -37,28 +37,28 @@ export function cartValidationsGenerateRun(input) {
       // Check minimum quantity
       if (limit.minQty && totalQuantity < limit.minQty) {
         errors.push({
-          message: limit.minQtyMsg.replace('{{minimum_cart_quantity}}', limit.minQty.toString()),
-          target: "$.cart",
+          message: limit.minQtyMsg.replace('{{minimum_cart_quantity}}', String(limit.minQty)),
+          target: "cart"
         });
       }
 
       // Check maximum quantity
       if (limit.maxQty && totalQuantity > limit.maxQty) {
         errors.push({
-          message: limit.maxQtyMsg.replace('{{maximum_cart_quantity}}', limit.maxQty.toString()),
-          target: "$.cart",
+          message: limit.maxQtyMsg.replace('{{maximum_cart_quantity}}', String(limit.maxQty)),
+          target: "cart"
         });
       }
     }
   }
 
-  const operations = [
-    {
-      validationAdd: {
-        errors
-      },
-    },
-  ];
-
-  return { operations };
+  return {
+    operations: [
+      {
+        validationAdd: {
+          errors
+        }
+      }
+    ]
+  };
 };

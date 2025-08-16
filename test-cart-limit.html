@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Limit Test</title>
+    <script>
+        // Mock Shopify cart object for testing
+        window.Shopify = {
+            shop: 'credenceapps.myshopify.com',
+            cart: {
+                items: []
+            }
+        };
+        
+        // Mock cart object
+        let mockCart = {
+            items: [],
+            total_quantity: 0,
+            total_price: 0
+        };
+        
+        // Function to simulate adding items to cart
+        function addToCart(quantity = 1) {
+            for (let i = 0; i < quantity; i++) {
+                mockCart.items.push({
+                    id: 'test-item-' + (mockCart.items.length + 1),
+                    product_id: 'test-product',
+                    variant_id: 'test-variant',
+                    quantity: 1,
+                    price: 1000, // $10.00 in cents
+                    title: 'Test Product ' + (mockCart.items.length + 1)
+                });
+            }
+            mockCart.total_quantity = mockCart.items.length;
+            mockCart.total_price = mockCart.items.length * 1000;
+            
+            // Trigger cart validation
+            if (window.cartLimiter) {
+                window.cartLimiter.validateCart(mockCart);
+            }
+            
+            updateCartDisplay();
+        }
+        
+        function clearCart() {
+            mockCart.items = [];
+            mockCart.total_quantity = 0;
+            mockCart.total_price = 0;
+            updateCartDisplay();
+            
+            // Clear any validation messages
+            const messageContainer = document.getElementById('cart-limiter-messages');
+            if (messageContainer) {
+                messageContainer.innerHTML = '';
+            }
+        }
+        
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            cartItems.innerHTML = `
+                <h3>Cart Contents (${mockCart.total_quantity} items)</h3>
+                <ul>
+                    ${mockCart.items.map(item => `<li>${item.title} - $${(item.price / 100).toFixed(2)}</li>`).join('')}
+                </ul>
+                <p><strong>Total: $${(mockCart.total_price / 100).toFixed(2)}</strong></p>
+            `;
+        }
+    </script>
+</head>
+<body>
+    <h1>🛍️ Cart Limit Testing</h1>
+    <p><strong>Your Limit:</strong> "Demo-cart" - Total Quantity: 1-2 items</p>
+    
+    <div id="cart-limiter-messages" style="margin: 15px 0;"></div>
+    
+    <div id="cart-items">
+        <h3>Cart Contents (0 items)</h3>
+        <p>Cart is empty</p>
+    </div>
+    
+    <div style="margin: 20px 0;">
+        <button onclick="addToCart(1)" style="background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin: 5px;">
+            Add 1 Item (Should be OK - Total: 1)
+        </button>
+        <button onclick="addToCart(1)" style="background: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin: 5px;">
+            Add 1 More Item (Should be OK - Total: 2)
+        </button>
+        <button onclick="addToCart(1)" style="background: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin: 5px;">
+            Add 1 More Item (Should FAIL - Total: 3)
+        </button>
+        <button onclick="clearCart()" style="background: #555; color: white; padding: 10px 20px; border: none; border-radius: 5px; margin: 5px;">
+            Clear Cart
+        </button>
+    </div>
+    
+    <script>
+        // Cart Limiter Configuration
+        window.cartLimiterConfig = {
+            appUrl: 'http://localhost:56448', // Updated to match current server port
+            shopDomain: 'credenceapps.myshopify.com',
+            debug: true
+        };
+    </script>
+    
+    <!-- Load the cart limiter script -->
+    <script src="cart-limiter.js"></script>
+    
+    <div style="margin-top: 30px; padding: 20px; background: #f5f5f5; border-radius: 5px;">
+        <h3>📋 Test Instructions:</h3>
+        <ol>
+            <li><strong>Click "Add 1 Item"</strong> - Should work fine (1 item total)</li>
+            <li><strong>Click "Add 1 More Item"</strong> - Should work fine (2 items total)</li>
+            <li><strong>Click "Add 1 More Item"</strong> - Should show ERROR message (3 items exceeds limit)</li>
+            <li><strong>Click "Clear Cart"</strong> - Reset for new test</li>
+        </ol>
+        <p><strong>Expected Behavior:</strong> You should see a red error message when trying to add the 3rd item, saying something like "Cart exceeds quantity limit"</p>
+    </div>
+</body>
+</html>
